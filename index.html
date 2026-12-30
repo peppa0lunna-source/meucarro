@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Carro Econômico Fácil</title>
+<style>
+  :root{
+    --bg:#f2f7f3; --card:#fff; --green:#178a4c; --green-dark:#0d5c31; --green-light:#e3f3e8;
+    --text:#1d2b22; --muted:#6b7c70; --border:#dbe6dd; --red:#c0392b; --amber:#b7791f; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:32px}
+  header{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:22px 16px 18px;text-align:center}
+  header .icon{font-size:40px}
+  header h1{font-size:26px;margin:4px 0 2px}
+  header p{opacity:.9;font-size:14px}
+  .vehicle{margin-top:12px;display:inline-flex;background:rgba(255,255,255,.18);border-radius:999px;padding:4px}
+  .vehicle button{border:0;background:transparent;color:#fff;padding:7px 18px;border-radius:999px;font-size:14px;cursor:pointer;font-weight:600}
+  .vehicle button.active{background:#fff;color:var(--green-dark)}
+  nav{display:flex;gap:8px;justify-content:center;padding:14px 12px 0;flex-wrap:wrap}
+  nav button{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer}
+  nav button.active{background:var(--green);border-color:var(--green);color:#fff}
+  main{max-width:960px;margin:0 auto;padding:16px 12px}
+  section{display:none} section.active{display:block}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .card .label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+  .card .value{font-size:26px;font-weight:800;color:var(--green-dark);margin:6px 0 2px}
+  .card .sub{font-size:13px;color:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .panel h2{font-size:18px;margin-bottom:14px;color:var(--green-dark)}
+  .panel h3{font-size:15px;margin:14px 0 8px}
+  form .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:#fff;color:var(--text);font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+  .btn{background:var(--green);color:#fff;border:0;padding:12px 22px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;width:100%}
+  .btn:hover{background:var(--green-dark)}
+  .btn.secondary{background:#fff;color:var(--green-dark);border:1px solid var(--green);width:auto;margin-top:0;padding:8px 14px;font-size:13px}
+  .btn.danger-ghost{background:none;border:1px solid #e5b4ae;color:var(--red);width:auto;margin-top:0;padding:8px 14px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  td.actions{white-space:nowrap;text-align:right}
+  .item{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+  .item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .item strong{font-size:16px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--green-light);color:var(--green-dark)}
+  .badge.warn{background:#fdf0d5;color:var(--amber)} .badge.bad{background:#fde3e0;color:var(--red)}
+  .item .meta{color:var(--muted);font-size:13px;margin-top:5px}
+  .item .actions{margin-top:10px;display:flex;gap:8px}
+  .empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:15px}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+  .bar-row .month{width:92px;text-transform:capitalize;color:var(--muted);font-weight:600}
+  .bar-track{flex:1;background:var(--green-light);height:20px;border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--green);border-radius:6px;min-width:2px}
+  .cons-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+  .cons-row .date{width:86px;color:var(--muted);font-weight:600}
+  .alert{border-radius:12px;padding:13px 15px;margin-bottom:10px;font-size:14px;font-weight:600}
+  .alert.bad{background:#fde3e0;color:#8b271d;border:1px solid #f0b8b1}
+  .alert.warn{background:#fdf0d5;color:#7a5200;border:1px solid #ecd9a8}
+  .alert.ok{background:var(--green-light);color:var(--green-dark);border:1px solid #bfe3cd}
+  .scroll{overflow-x:auto}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px}
+  /* Banner Mercado Livre (afiliado) */
+  .ml-banner{max-width:960px;margin:16px auto 0;padding:0 12px}
+  .ml-card{display:flex;align-items:center;gap:18px;text-decoration:none;background:linear-gradient(100deg,#ffe600 0%,#fff3a6 58%,#ffe600 130%);border:1px solid #e6cf00;border-radius:16px;padding:16px 18px;box-shadow:0 6px 20px rgba(45,50,119,.14);transition:transform .15s,box-shadow .15s}
+  .ml-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(45,50,119,.22)}
+  .ml-card img{width:128px;height:128px;object-fit:cover;border-radius:12px;background:#fff;flex-shrink:0;border:1px solid rgba(45,50,119,.12)}
+  .ml-info{flex:1;min-width:0;color:#2d3277}
+  .ml-tag{display:inline-block;background:#2d3277;color:#ffe600;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 11px;border-radius:999px;margin-bottom:8px}
+  .ml-info strong{display:block;font-size:20px;line-height:1.25;margin-bottom:5px}
+  .ml-desc{display:block;font-size:14px;line-height:1.45;color:#3d4264;margin-bottom:8px}
+  .ml-benefits{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .ml-benefits span{background:rgba(255,255,255,.75);border:1px solid rgba(45,50,119,.2);color:#2d3277;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .ml-price{font-size:24px;font-weight:800;color:#2d3277}
+  .ml-price small{font-size:13px;font-weight:600;color:#5a5e82}
+  .ml-cta{background:#3483fa;color:#fff;font-weight:800;font-size:15px;padding:13px 20px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 12px rgba(52,131,250,.4)}
+  .ml-card:hover .ml-cta{background:#2968c8}
+  .ml-disclosure{text-align:center;font-size:12px;color:var(--muted);margin-top:7px}
+  /* Backup */
+  .backup-desc{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:14px}
+  .backup-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .backup-actions .btn{flex:1;min-width:200px;width:auto;margin-top:0;text-align:center}
+  .backup-actions .btn.secondary{display:flex;align-items:center;justify-content:center}
+  .backup-status{display:none;margin-top:12px;font-size:14px;font-weight:600;border-radius:10px;padding:11px 13px}
+  .backup-status.ok{display:block;background:var(--green-light);color:var(--green-dark);border:1px solid #bfe3cd}
+  .backup-status.err{display:block;background:#fde3e0;color:#8b271d;border:1px solid #f0b8b1}
+  @media(max-width:560px){
+    th:nth-child(5),td:nth-child(5){display:none} .card .value{font-size:22px}
+    .ml-card{flex-direction:column;text-align:center;padding:16px 14px}
+    .ml-card img{width:100%;height:180px}
+    .ml-benefits{justify-content:center}
+    .ml-cta{width:100%;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon" id="vehicleIcon">🚗</div>
+  <h1>Meu Carro Econômico Fácil</h1>
+  <p>Consumo, gastos e manutenção do seu veículo — para motoristas e motociclistas</p>
+  <div class="vehicle" role="group" aria-label="Tipo de veículo">
+    <button id="btnVehicleCar" class="active" onclick="setVehicle('carro')">🚗 Carro</button>
+    <button id="btnVehicleMoto" onclick="setVehicle('moto')">🏍️ Moto</button>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="resumo" class="active" onclick="showTab('resumo')">📊 Resumo</button>
+  <button data-tab="abastecimento" onclick="showTab('abastecimento')">⛽ Abastecimento</button>
+  <button data-tab="manutencao" onclick="showTab('manutencao')">🔧 Manutenção</button>
+</nav>
+
+<!-- ===== BANNER MERCADO LIVRE (AFILIADO) ===== -->
+<div class="ml-banner">
+  <a class="ml-card" href="https://meli.la/1GNrAPX" target="_blank" rel="sponsored nofollow noopener" aria-label="Ver oferta no Mercado Livre: Auxiliar de Partida Portátil com Compressor de Ar">
+    <img src="https://http2.mlstatic.com/D_NQ_NP_873588-MLA112878636368_072026-P.webp" alt="Auxiliar de partida portátil com compressor de ar veicular" loading="lazy" referrerpolicy="no-referrer">
+    <div class="ml-info">
+      <span class="ml-tag">🔥 Oferta no Mercado Livre</span>
+      <strong>Auxiliar de Partida Portátil + Compressor de Ar Veicular</strong>
+      <span class="ml-desc">Não fique parado na estrada: partida de emergência e pneus calibrados onde você estiver — ideal para carro e moto.</span>
+      <span class="ml-benefits"><span>✓ Partida de emergência</span><span>✓ Compressor de ar</span><span>✓ Portátil e recarregável</span></span>
+      <span class="ml-price">R$ 167,94 <small>*preço na página, pode variar</small></span>
+    </div>
+    <span class="ml-cta">Ver oferta no Mercado Livre →</span>
+  </a>
+  <p class="ml-disclosure">Link de afiliado — ao comprar por aqui, você não paga nada a mais e ainda apoia o app.</p>
+</div>
+
+<main>
+  <!-- ===== RESUMO ===== -->
+  <section id="tab-resumo" class="active">
+    <div class="cards">
+      <div class="card">
+        <div class="label">Consumo médio</div>
+        <div class="value" id="statConsumption">—</div>
+        <div class="sub" id="statConsumptionSub">km/l</div>
+      </div>
+      <div class="card">
+        <div class="label">Gasto este mês</div>
+        <div class="value" id="statMonthSpend">—</div>
+        <div class="sub" id="statMonthSpendSub">combustível</div>
+      </div>
+      <div class="card">
+        <div class="label">Custo por km</div>
+        <div class="value" id="statCostPerKm">—</div>
+        <div class="sub">combustível ÷ km rodados</div>
+      </div>
+      <div class="card">
+        <div class="label">Total gasto</div>
+        <div class="value" id="statTotalSpend">—</div>
+        <div class="sub" id="statTotalSub">em combustível</div>
+      </div>
+      <div class="card">
+        <div class="label">Km rodados</div>
+        <div class="value" id="statKm">—</div>
+        <div class="sub" id="statKmSub">desde o 1º abastecimento</div>
+      </div>
+      <div class="card">
+        <div class="label">Manutenção total</div>
+        <div class="value" id="statMaintTotal">—</div>
+        <div class="sub" id="statMaintSub">em serviços</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>⏰ Alertas de manutenção</h2>
+      <div id="alerts"><p class="empty">Nenhum alerta. Cadastre uma manutenção com a próxima revisão em km.</p></div>
+    </div>
+
+    <div class="panel">
+      <h2>📈 Consumo km/l por abastecimento</h2>
+      <div id="consumptionChart"><p class="empty">Cadastre pelo menos 2 abastecimentos para calcular o consumo.</p></div>
+    </div>
+
+    <div class="panel">
+      <h2>💰 Gastos com combustível por mês</h2>
+      <div id="monthlyChart"><p class="empty">Nenhum gasto registrado ainda.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== ABASTECIMENTO ===== -->
+  <section id="tab-abastecimento">
+    <div class="panel">
+      <h2 id="fuelFormTitle">⛽ Novo abastecimento</h2>
+      <form id="fuelForm" onsubmit="return saveFuel(event)">
+        <input type="hidden" id="fuelId">
+        <div class="grid">
+          <div><label for="fuelDate">Data *</label><input type="date" id="fuelDate" required></div>
+          <div><label for="fuelKm">Odômetro (km) *</label><input type="number" id="fuelKm" min="0" step="1" required placeholder="Ex.: 45230"></div>
+          <div><label for="fuelLiters">Litros *</label><input type="number" id="fuelLiters" min="0.01" step="0.01" required placeholder="Ex.: 38,5"></div>
+          <div><label for="fuelPrice">Preço por litro (R$) *</label><input type="number" id="fuelPrice" min="0.01" step="0.01" required placeholder="Ex.: 5,89"></div>
+          <div><label for="fuelType">Combustível</label>
+            <select id="fuelType">
+              <option>Gasolina</option><option>Gasolina aditivada</option><option>Etanol</option>
+              <option>Flex</option><option>Diesel</option><option>GNV</option>
+            </select>
+          </div>
+          <div><label for="fuelStation">Posto (opcional)</label><input type="text" id="fuelStation" placeholder="Ex.: Posto Central"></div>
+        </div>
+        <button class="btn" type="submit" id="fuelSubmit">Salvar abastecimento</button>
+        <button class="btn secondary" type="button" id="fuelCancel" style="display:none;margin-top:10px" onclick="resetFuelForm()">Cancelar edição</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>🧾 Histórico de abastecimento</h2>
+      <div id="fuelList"></div>
+    </div>
+  </section>
+
+  <!-- ===== MANUTENÇÃO ===== -->
+  <section id="tab-manutencao">
+    <div class="panel">
+      <h2 id="maintFormTitle">🔧 Nova manutenção</h2>
+      <form id="maintForm" onsubmit="return saveMaint(event)">
+        <input type="hidden" id="maintId">
+        <div class="grid">
+          <div><label for="maintDate">Data *</label><input type="date" id="maintDate" required></div>
+          <div><label for="maintService">Serviço *</label>
+            <input type="text" id="maintService" list="services" required placeholder="Ex.: Troca de óleo">
+            <datalist id="services">
+              <option value="Troca de óleo"><option value="Revisão geral"><option value="Troca de pneus">
+              <option value="Freios"><option value="Alinhamento e balanceamento"><option value="Bateria">
+              <option value="Correia / corrente"><option value="Suspensão"><option value="Outros">
+            </datalist>
+          </div>
+          <div><label for="maintKm">Km atual *</label><input type="number" id="maintKm" min="0" step="1" required placeholder="Ex.: 45000"></div>
+          <div><label for="maintCost">Custo (R$) *</label><input type="number" id="maintCost" min="0" step="0.01" required placeholder="Ex.: 350,00"></div>
+          <div><label for="maintNextKm">Próxima revisão (km)</label><input type="number" id="maintNextKm" min="0" step="1" placeholder="Ex.: 50000"></div>
+          <div><label for="maintNotes">Observações</label><input type="text" id="maintNotes" placeholder="Oficina, peças, garantia..."></div>
+        </div>
+        <button class="btn" type="submit" id="maintSubmit">Salvar manutenção</button>
+        <button class="btn secondary" type="button" id="maintCancel" style="display:none;margin-top:10px" onclick="resetMaintForm()">Cancelar edição</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>🗂️ Controle de manutenção</h2>
+      <div id="maintList"></div>
+    </div>
+  </section>
+
+  <!-- ===== BACKUP ===== -->
+  <div class="panel">
+    <h2>💾 Backup dos dados</h2>
+    <p class="backup-desc">Exporte tudo (abastecimentos, manutenções e tipo de veículo) para um arquivo <strong>JSON</strong>. Guarde o arquivo e, se trocar de celular, abra o app no aparelho novo e use <strong>Importar backup</strong> para restaurar tudo.</p>
+    <div class="backup-actions">
+      <button type="button" class="btn" onclick="exportBackup()">⬇️ Exportar backup (JSON)</button>
+      <button type="button" class="btn secondary" onclick="document.getElementById('backupFile').click()">⬆️ Importar backup</button>
+    </div>
+    <input type="file" id="backupFile" accept=".json,application/json" hidden onchange="importBackup(event)">
+    <p class="backup-status" id="backupStatus" role="status"></p>
+  </div>
+</main>
+
+<footer>Meu Carro Econômico Fácil • Seus dados ficam salvos apenas neste navegador (localStorage).</footer>
+
+<script>
+var KEY = 'meuCarroEconomicoFacil_v1';
+var data = load();
+
+function daysAgo(n){
+  var d = new Date(); d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0,10);
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  // Dados de exemplo na primeira abertura (podem ser apagados item a item)
+  var d = {
+    vehicle: 'carro',
+    fuelings: [
+      {id:1, date:daysAgo(58), km:44100, liters:36.0, price:5.79, type:'Gasolina', station:'Posto Central'},
+      {id:2, date:daysAgo(44), km:44680, liters:38.5, price:5.89, type:'Gasolina', station:'Posto Central'},
+      {id:3, date:daysAgo(30), km:45230, liters:37.2, price:5.69, type:'Gasolina aditivada', station:'Shell Av. Brasil'},
+      {id:4, date:daysAgo(15), km:45790, liters:36.8, price:5.99, type:'Gasolina', station:'Posto Ipiranga'},
+      {id:5, date:daysAgo(2),  km:46340, liters:35.4, price:5.84, type:'Gasolina', station:'Posto Central'}
+    ],
+    maintenances: [
+      {id:1, date:daysAgo(30), service:'Troca de óleo', km:45230, cost:320, nextKm:50230, notes:'Óleo sintético 5W30'},
+      {id:2, date:daysAgo(75), service:'Freios', km:43200, cost:480, nextKm:48200, notes:'Pastilhas dianteiras'}
+    ]
+  };
+  localStorage.setItem(KEY, JSON.stringify(d));
+  return d;
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function $(id){ return document.getElementById(id); }
+function money(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function num(v,dec){ return Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0}); }
+function fmtDate(iso){
+  if(!iso) return '—';
+  var p = iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0];
+}
+function totalOf(f){ return f.liters * f.price; }
+function sortedFuelings(){
+  return data.fuelings.slice().sort(function(a,b){ return a.km - b.km || a.date.localeCompare(b.date); });
+}
+function currentKm(){
+  var kms = data.fuelings.map(function(f){return +f.km;}).concat(data.maintenances.map(function(m){return +m.km;}));
+  return kms.length ? Math.max.apply(null,kms) : 0;
+}
+// Consumo de cada abastecimento (a partir do 2º): km rodados desde o anterior ÷ litros deste
+function consumptions(){
+  var list = sortedFuelings(), out = [], i;
+  for(i=1;i<list.length;i++){
+    var delta = list[i].km - list[i-1].km;
+    out.push({date:list[i].date, km:list[i].km, value: list[i].liters>0 ? delta/list[i].liters : 0});
+  }
+  return out;
+}
+function averageConsumption(){
+  var list = sortedFuelings();
+  if(list.length < 2) return 0;
+  var liters = 0, i;
+  for(i=1;i<list.length;i++) liters += +list[i].liters;
+  var delta = list[list.length-1].km - list[0].km;
+  return liters>0 ? delta/liters : 0;
+}
+
+function showTab(tab){
+  ['resumo','abastecimento','manutencao'].forEach(function(t){
+    $('tab-'+t).classList.toggle('active', t===tab);
+  });
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab')===tab);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setVehicle(v){
+  data.vehicle = v; save(); renderVehicle();
+}
+function renderVehicle(){
+  var moto = data.vehicle === 'moto';
+  $('btnVehicleCar').classList.toggle('active', !moto);
+  $('btnVehicleMoto').classList.toggle('active', moto);
+  $('vehicleIcon').textContent = moto ? '🏍️' : '🚗';
+  document.title = moto ? 'Minha Moto Econômica Fácil' : 'Meu Carro Econômico Fácil';
+}
+
+/* ---------- Abastecimento ---------- */
+function saveFuel(ev){
+  ev.preventDefault();
+  var id = $('fuelId').value;
+  var entry = {
+    id: id ? +id : Date.now(),
+    date: $('fuelDate').value,
+    km: +$('fuelKm').value,
+    liters: +$('fuelLiters').value,
+    price: +$('fuelPrice').value,
+    type: $('fuelType').value,
+    station: $('fuelStation').value.trim()
+  };
+  if(id){
+    data.fuelings = data.fuelings.map(function(f){ return f.id===entry.id ? entry : f; });
+  } else {
+    data.fuelings.push(entry);
+  }
+  save(); resetFuelForm(); renderAll();
+  return false;
+}
+function editFuel(id){
+  var f = data.fuelings.find(function(x){return x.id===id;});
+  if(!f) return;
+  $('fuelId').value=f.id; $('fuelDate').value=f.date; $('fuelKm').value=f.km;
+  $('fuelLiters').value=f.liters; $('fuelPrice').value=f.price;
+  $('fuelType').value=f.type; $('fuelStation').value=f.station||'';
+  $('fuelFormTitle').textContent='✏️ Editar abastecimento';
+  $('fuelSubmit').textContent='Salvar alterações';
+  $('fuelCancel').style.display='inline-block';
+  $('fuelDate').focus();
+}
+function resetFuelForm(){
+  $('fuelForm').reset(); $('fuelId').value='';
+  $('fuelDate').value = new Date().toISOString().slice(0,10);
+  $('fuelFormTitle').textContent='⛽ Novo abastecimento';
+  $('fuelSubmit').textContent='Salvar abastecimento';
+  $('fuelCancel').style.display='none';
+}
+function deleteFuel(id){
+  if(confirm('Apagar este abastecimento?')){
+    data.fuelings = data.fuelings.filter(function(f){return f.id!==id;});
+    save(); renderAll();
+  }
+}
+function renderFuelings(){
+  var box = $('fuelList');
+  if(!data.fuelings.length){
+    box.innerHTML = '<p class="empty">Nenhum abastecimento cadastrado. Use o formulário acima.</p>';
+    return;
+  }
+  var cons = {};
+  consumptions().forEach(function(c){ cons[c.km+'_'+c.date]=c.value; });
+  var rows = sortedFuelings().slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  var html = '<div class="scroll"><table><thead><tr><th>Data</th><th>Km</th><th>Litros</th><th>Preço/l</th><th>Combustível</th><th>Total</th><th>km/l</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(f){
+    var c = cons[f.km+'_'+f.date];
+    html += '<tr><td>'+fmtDate(f.date)+'</td><td>'+num(f.km)+' km</td><td>'+num(f.liters,1)+' l</td><td>'+money(f.price)+'</td>'
+      + '<td>'+f.type+(f.station?'<br><span style="color:var(--muted)">'+escapeHtml(f.station)+'</span>':'')+'</td>'
+      + '<td><strong>'+money(totalOf(f))+'</strong></td>'
+      + '<td>'+(c? num(c,1)+' km/l':'—')+'</td>'
+      + '<td class="actions"><button class="btn secondary" onclick="editFuel('+f.id+')">Editar</button> <button class="btn danger-ghost" onclick="deleteFuel('+f.id+')">Apagar</button></td></tr>';
+  });
+  box.innerHTML = html + '</tbody></table></div>';
+}
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+}
+
+/* ---------- Manutenção ---------- */
+function maintStatus(m){
+  if(!m.nextKm) return null;
+  var diff = +m.nextKm - currentKm();
+  if(diff < 0) return {cls:'bad', label:'Vencida há '+num(-diff)+' km'};
+  if(diff <= 1000) return {cls:'warn', label:'Vence em '+num(diff)+' km'};
+  return {cls:'ok', label:'Próxima em '+num(diff)+' km'};
+}
+function saveMaint(ev){
+  ev.preventDefault();
+  var id = $('maintId').value;
+  var entry = {
+    id: id ? +id : Date.now(),
+    date: $('maintDate').value,
+    service: $('maintService').value.trim(),
+    km: +$('maintKm').value,
+    cost: +$('maintCost').value,
+    nextKm: $('maintNextKm').value ? +$('maintNextKm').value : '',
+    notes: $('maintNotes').value.trim()
+  };
+  if(id){
+    data.maintenances = data.maintenances.map(function(m){ return m.id===entry.id ? entry : m; });
+  } else {
+    data.maintenances.push(entry);
+  }
+  save(); resetMaintForm(); renderAll();
+  return false;
+}
+function editMaint(id){
+  var m = data.maintenances.find(function(x){return x.id===id;});
+  if(!m) return;
+  $('maintId').value=m.id; $('maintDate').value=m.date; $('maintService').value=m.service;
+  $('maintKm').value=m.km; $('maintCost').value=m.cost; $('maintNextKm').value=m.nextKm||'';
+  $('maintNotes').value=m.notes||'';
+  $('maintFormTitle').textContent='✏️ Editar manutenção';
+  $('maintSubmit').textContent='Salvar alterações';
+  $('maintCancel').style.display='inline-block';
+  $('maintService').focus();
+}
+function resetMaintForm(){
+  $('maintForm').reset(); $('maintId').value='';
+  $('maintDate').value = new Date().toISOString().slice(0,10);
+  $('maintFormTitle').textContent='🔧 Nova manutenção';
+  $('maintSubmit').textContent='Salvar manutenção';
+  $('maintCancel').style.display='none';
+}
+function deleteMaint(id){
+  if(confirm('Apagar esta manutenção?')){
+    data.maintenances = data.maintenances.filter(function(m){return m.id!==id;});
+    save(); renderAll();
+  }
+}
+function renderMaintenances(){
+  var box = $('maintList');
+  if(!data.maintenances.length){
+    box.innerHTML = '<p class="empty">Nenhuma manutenção cadastrada. Use o formulário acima.</p>';
+    return;
+  }
+  var list = data.maintenances.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  box.innerHTML = list.map(function(m){
+    var st = maintStatus(m);
+    return '<div class="item"><div class="top"><strong>'+escapeHtml(m.service)+'</strong>'
+      + '<span>'+money(m.cost)+'</span></div>'
+      + '<div class="meta">'+fmtDate(m.date)+' • '+num(m.km)+' km'
+      + (m.nextKm ? ' • Próxima revisão: '+num(m.nextKm)+' km' : '')
+      + (m.notes ? ' • '+escapeHtml(m.notes) : '')+'</div>'
+      + (st ? '<div style="margin-top:8px"><span class="badge '+st.cls+'">'+st.label+'</span></div>' : '')
+      + '<div class="actions"><button class="btn secondary" onclick="editMaint('+m.id+')">Editar</button>'
+      + '<button class="btn danger-ghost" onclick="deleteMaint('+m.id+')">Apagar</button></div></div>';
+  }).join('');
+}
+
+/* ---------- Resumo / gráficos ---------- */
+function renderSummary(){
+  var list = sortedFuelings();
+  var totalSpend = data.fuelings.reduce(function(s,f){return s+totalOf(f);},0);
+  var now = new Date(), ym = now.toISOString().slice(0,7);
+  var monthSpend = data.fuelings.filter(function(f){return f.date.slice(0,7)===ym;})
+                                .reduce(function(s,f){return s+totalOf(f);},0);
+  var avg = averageConsumption();
+  var kmDriven = list.length>1 ? list[list.length-1].km - list[0].km : 0;
+  var maintTotal = data.maintenances.reduce(function(s,m){return s+ +m.cost;},0);
+
+  $('statConsumption').textContent = avg ? num(avg,1)+' km/l' : '—';
+  $('statConsumptionSub').textContent = avg ? 'média de '+list.length+' abastecimentos' : 'precisa de 2+ abastecimentos';
+  $('statMonthSpend').textContent = money(monthSpend);
+  $('statMonthSpendSub').textContent = now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  $('statCostPerKm').textContent = kmDriven>0 ? money(totalSpend/kmDriven) : '—';
+  $('statTotalSpend').textContent = money(totalSpend);
+  $('statTotalSub').textContent = list.length+' abastecimento(s)';
+  $('statKm').textContent = kmDriven ? num(kmDriven)+' km' : '—';
+  $('statKmSub').textContent = list.length ? 'odômetro atual: '+num(currentKm())+' km' : '—';
+  $('statMaintTotal').textContent = money(maintTotal);
+  $('statMaintSub').textContent = data.maintenances.length+' serviço(s)';
+
+  renderAlerts();
+  renderConsumptionChart();
+  renderMonthlyChart();
+}
+function renderAlerts(){
+  var box = $('alerts');
+  var items = data.maintenances.filter(function(m){return m.nextKm;})
+    .map(function(m){ return {m:m, st:maintStatus(m), diff:+m.nextKm-currentKm()}; })
+    .sort(function(a,b){return a.diff-b.diff;});
+  if(!items.length){
+    box.innerHTML = '<p class="empty">Nenhum alerta. Cadastre uma manutenção com a próxima revisão em km.</p>';
+    return;
+  }
+  box.innerHTML = items.map(function(x){
+    var cls = x.diff<0 ? 'bad' : (x.diff<=1000 ? 'warn' : 'ok');
+    var txt = x.diff<0 ? '🔴 <strong>'+escapeHtml(x.m.service)+'</strong> vencida há '+num(-x.diff)+' km (revisão era em '+num(x.m.nextKm)+' km).'
+      : x.diff<=1000 ? '🟡 <strong>'+escapeHtml(x.m.service)+'</strong> vence em '+num(x.diff)+' km.'
+      : '🟢 <strong>'+escapeHtml(x.m.service)+'</strong> em dia — próxima em '+num(x.diff)+' km.';
+    return '<div class="alert '+cls+'">'+txt+'</div>';
+  }).join('');
+}
+function barRow(label, value, max, display){
+  var pct = max>0 ? Math.max(2, Math.round(value/max*100)) : 0;
+  return '<div class="bar-row"><span class="month">'+label+'</span><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div><strong>'+display+'</strong></div>';
+}
+function renderConsumptionChart(){
+  var box = $('consumptionChart');
+  var cons = consumptions();
+  if(!cons.length){
+    box.innerHTML = '<p class="empty">Cadastre pelo menos 2 abastecimentos para calcular o consumo.</p>';
+    return;
+  }
+  var max = Math.max.apply(null, cons.map(function(c){return c.value;}));
+  var recent = cons.slice(-8);
+  box.innerHTML = recent.map(function(c){
+    return barRow(fmtDate(c.date), c.value, max, num(c.value,1)+' km/l');
+  }).join('') + '<p class="meta" style="color:var(--muted);font-size:13px;margin-top:8px">Média geral: <strong>'+num(averageConsumption(),1)+' km/l</strong></p>';
+}
+function renderMonthlyChart(){
+  var box = $('monthlyChart');
+  if(!data.fuelings.length){
+    box.innerHTML = '<p class="empty">Nenhum gasto registrado ainda.</p>';
+    return;
+  }
+  var byMonth = {};
+  data.fuelings.forEach(function(f){
+    var ym = f.date.slice(0,7);
+    byMonth[ym] = (byMonth[ym]||0) + totalOf(f);
+  });
+  var months = Object.keys(byMonth).sort().slice(-6);
+  var max = Math.max.apply(null, months.map(function(m){return byMonth[m];}));
+  box.innerHTML = months.map(function(m){
+    var d = new Date(m+'-02');
+    var label = d.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace('.','');
+    return barRow(label, byMonth[m], max, money(byMonth[m]));
+  }).join('');
+}
+
+/* ---------- Backup (exportar / importar JSON) ---------- */
+function setBackupStatus(cls, msg){
+  var el = $('backupStatus');
+  el.textContent = msg;
+  el.className = 'backup-status ' + cls;
+}
+function ensureIds(list){
+  var used = {};
+  list.forEach(function(item, i){
+    if(!item || typeof item !== 'object') return;
+    if(!item.id || used[item.id]) item.id = Date.now() + i;
+    used[item.id] = true;
+  });
+  return list.filter(function(item){ return item && typeof item === 'object'; });
+}
+function exportBackup(){
+  var backup = {
+    app: 'Meu Carro Econômico Fácil',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    vehicle: data.vehicle,
+    fuelings: data.fuelings,
+    maintenances: data.maintenances
+  };
+  var blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'meu-carro-economico-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  setBackupStatus('ok', '✅ Backup exportado: ' + data.fuelings.length + ' abastecimento(s) e ' + data.maintenances.length + ' manutenção(ões). Guarde bem o arquivo JSON.');
+}
+function importBackup(event){
+  var file = event.target.files && event.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var parsed = JSON.parse(reader.result);
+      var source = (parsed && parsed.data && Array.isArray(parsed.data.fuelings)) ? parsed.data : parsed;
+      if(!source || !Array.isArray(source.fuelings) || !Array.isArray(source.maintenances)){
+        throw new Error('formato inválido');
+      }
+      if(!confirm('Importar este backup?\n\nOs dados atuais (' + data.fuelings.length + ' abastecimento(s)) serão substituídos pelos do arquivo.')) return;
+      data = {
+        vehicle: source.vehicle === 'moto' ? 'moto' : 'carro',
+        fuelings: ensureIds(source.fuelings),
+        maintenances: ensureIds(source.maintenances)
+      };
+      save(); resetFuelForm(); resetMaintForm(); renderAll();
+      setBackupStatus('ok', '✅ Backup restaurado: ' + data.fuelings.length + ' abastecimento(s) e ' + data.maintenances.length + ' manutenção(ões).');
+    }catch(e){
+      setBackupStatus('err', '❌ Não foi possível importar: arquivo inválido ou corrompido. Nenhum dado foi alterado.');
+    }finally{
+      event.target.value = '';
+    }
+  };
+  reader.onerror = function(){
+    setBackupStatus('err', '❌ Erro ao ler o arquivo. Nenhum dado foi alterado.');
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function renderAll(){
+  renderVehicle(); renderSummary(); renderFuelings(); renderMaintenances();
+}
+resetFuelForm(); resetMaintForm(); renderAll();
+</script>
+</body>
+</html>
